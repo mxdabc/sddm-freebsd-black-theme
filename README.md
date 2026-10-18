@@ -1,13 +1,12 @@
 ### About
-
 Simple SDDM theme inspired on the FBSD SLiM theme.
 
 ### Preview!
-![SDDM FreeBSD Black Theme](https://bytebucket.org/rigoletto-freebsd/sddm-freebsd-black-theme/raw/20683df1049fff54a3656a51d5be745502ecdf5f/src/screenshot.png)
+![SDDM FreeBSD Black Theme](src/screenshot.png)
 
 ### Installation
 ```shell
-git clone https://bitbucket.org/rigoletto-freebsd/sddm-freebsd-black-theme.git
+git clone https://github.com/mxdabc/sddm-freebsd-black-theme.git
 cp -R sddm-freebsd-black-theme/src /usr/local/share/sddm/themes/sddm-freebsd-black-theme
 ```
 
