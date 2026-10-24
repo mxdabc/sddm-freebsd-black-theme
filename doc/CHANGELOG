@@ -5,6 +5,13 @@ v1.4 --- 2026-10-18
 	- Qt6 QML compatibility fixes
 	- adjust UI spacing and font sizes
 	- update README for the GitHub repository
+	- resolve image and arrow icon paths with Qt.resolvedUrl()
+	- compare the failed background against a resolved URL
+	- use displayFont as a font family instead of a bogus font path,
+	  which removes the "QML FontLoader: Cannot load font" warning
+	- rename the user name TextBox id to userNameInput, avoiding the
+	  "name is a read-only property" error under the Qt6 greeter
+	- add an optional defaultBackground setting
 
 
 v1.2 --- 2018-10-05

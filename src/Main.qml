@@ -25,9 +25,16 @@ import QtQuick 2.0
 import SddmComponents 2.0
 
 Rectangle {
+	id: root
 
 	width: 640
 	height: 480
+
+	// FontLoader must not be used here: config.displayFont is a family name
+	// such as "Montserrat", and feeding it to a FontLoader makes Qt treat it
+	// as a URL and warn "Cannot load font". The family is resolved from the
+	// system font database instead (the port depends on x11-fonts/montserrat).
+	readonly property string displayFontName: config.displayFont
 
 	TextConstants { id: textConstants }
 
@@ -45,22 +52,19 @@ Rectangle {
 			}
 		}
 
-		FontLoader {
-			id: textFont; source: config.displayFont
-		}
-
 		Repeater {
 			model: screenModel
 
 			Background {
 				x: geometry.x; y: geometry.y; width: geometry.width; height:geometry.height
-				source: config.background
+				source: Qt.resolvedUrl(config.background)
 				fillMode: Image.Tile
 
 				onStatusChanged: {
-                        if (status == Image.Error && source !== config.defaultBackground) {
-							source = config.defaultBackground
-						}
+					var defaultBackground = config.defaultBackground ? Qt.resolvedUrl(config.defaultBackground) : ""
+					if (status == Image.Error && defaultBackground !== "" && source !== defaultBackground) {
+						source = defaultBackground
+					}
 				}
 			}
 		}
@@ -81,7 +85,7 @@ Rectangle {
 				fillMode: Image.PreserveAspectFit
 				transformOrigin: Item.Center
 
-				source: "freebsd.png"
+				source: Qt.resolvedUrl("freebsd.png")
 			}
 
 			Rectangle {
@@ -106,7 +110,7 @@ Rectangle {
 						color: "#FFFFFF"
 						text: textConstants.welcomeText.arg(sddm.hostName)
 						wrapMode: Text.WordWrap
-						font.family: textFont.name
+						font.family: root.displayFontName
 						font.pixelSize: freebsd.height / 11.75
 						elide: Text.ElideRight
 						horizontalAlignment: Text.AlignHCenter
@@ -121,7 +125,7 @@ Rectangle {
 							width: parent.width * 0.20; height: freebsd.height / 9
 							text: textConstants.userName
 							verticalAlignment: Text.AlignVCenter
-							font.family: textFont.name
+							font.family: root.displayFontName
 							font.pixelSize: freebsd.height / 22.3
 							font.bold: true
 							color: "#FFFFFF"
@@ -129,10 +133,12 @@ Rectangle {
 						}
 
 						TextBox {
-							id: name
+							// Not named "name": that identifier collides with a
+							// read-only property in the Qt6 greeter.
+							id: userNameInput
 							width: parent.width * 0.8; height: freebsd.height / 9
 							text: userModel.lastUser
-							font.family: textFont.name
+							font.family: root.displayFontName
 							font.pixelSize: freebsd.height / 20
 							borderColor: "#8C8C8C"
 							focusColor: "#EB0028"
@@ -140,9 +146,9 @@ Rectangle {
 
 							KeyNavigation.backtab: rebootButton; KeyNavigation.tab: password
 
-								Keys.onPressed: {
+								Keys.onPressed: function(event) {
 									if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-										sddm.login(name.text, password.text, session.index)
+										sddm.login(userNameInput.text, password.text, session.index)
 										event.accepted = true
 									}
 								}
@@ -158,7 +164,7 @@ Rectangle {
 							width: parent.width * 0.2; height: freebsd.height / 9
 							text: textConstants.password
 							verticalAlignment: Text.AlignVCenter
-							font.family: textFont.name
+							font.family: root.displayFontName
 							font.pixelSize: freebsd.height / 22.3
 							font.bold: true
 							color: "#FFFFFF"
@@ -167,19 +173,19 @@ Rectangle {
 						PasswordBox {
 							id: password
 							width: parent.width * 0.8; height: freebsd.height / 9
-							font.family: textFont.name
+							font.family: root.displayFontName
 							font.pixelSize: freebsd.height / 20
 							borderColor: "#8C8C8C"
 							focusColor: "#EB0028"
 							hoverColor: "#AB2B28"
 
-							image: "warning.png"
+							image: Qt.resolvedUrl("warning.png")
 
-							KeyNavigation.backtab: name; KeyNavigation.tab: session
+							KeyNavigation.backtab: userNameInput; KeyNavigation.tab: session
 
 								Keys.onPressed: function(event) {
 									if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-										sddm.login(name.text, password.text, session.index)
+										sddm.login(userNameInput.text, password.text, session.index)
 										event.accepted = true
 									}
 								}
@@ -203,7 +209,7 @@ Rectangle {
 							text: textConstants.session
 							verticalAlignment: Text.AlignVCenter
 							wrapMode: TextEdit.WordWrap
-							font.family: textFont.name
+							font.family: root.displayFontName
 							font.pixelSize: freebsd.height / 22.3
 							font.bold: true
 							color: "#FFFFFF"
@@ -212,13 +218,13 @@ Rectangle {
 						ComboBox {
 							id: session
 							width: parent.width * 2 / 3; height: freebsd.height / 9
-							font.family: textFont.name
+							font.family: root.displayFontName
 							font.pixelSize: freebsd.height / 20
 							borderColor: "#8C8C8C"
 							focusColor: "#AB2B28"
 							hoverColor: "#EB0028"
 
-							arrowIcon: "angle-down.png"
+							arrowIcon: Qt.resolvedUrl("angle-down.png")
 
 							model: sessionModel
 							index: sessionModel.lastIndex
@@ -240,7 +246,7 @@ Rectangle {
 							verticalAlignment: Text.AlignVCenter
 							horizontalAlignment: Text.AlignHCenter
 							wrapMode: TextEdit.WordWrap
-							font.family: textFont.name
+							font.family: root.displayFontName
 							font.pixelSize: freebsd.height / 22.3
 							font.bold: true
 							color: "#FFFFFF"
@@ -249,13 +255,13 @@ Rectangle {
 						LayoutBox {
 							id: layoutBox
 							width: (parent.width * 2 / 3) -10; height: freebsd.height / 9
-							font.family: textFont.name
+							font.family: root.displayFontName
 							font.pixelSize: freebsd.height / 20
 							borderColor: "#8C8C8C"
 							focusColor: "#AB2B28"
 							hoverColor: "#EB0028"
 
-							arrowIcon: "angle-down.png"
+							arrowIcon: Qt.resolvedUrl("angle-down.png")
 
 							KeyNavigation.backtab: session; KeyNavigation.tab: loginButton
 						}
@@ -288,12 +294,12 @@ Rectangle {
 						width: parent.btnWidth
 						height: freebsd.height / 9
 						font.pixelSize: freebsd.height / 20
-						font.family: textFont.name
+						font.family: root.displayFontName
 						color: "#AB2B28"
 						activeColor: "#002E6D"
 						pressedColor: "#EB0028"
 
-						onClicked: sddm.login(name.text, password.text, session.index)
+						onClicked: sddm.login(userNameInput.text, password.text, session.index)
 
 						KeyNavigation.backtab: layoutBox; KeyNavigation.tab: shutdownButton
 					}
@@ -303,7 +309,7 @@ Rectangle {
 							text: textConstants.shutdown
 						width: parent.btnWidth
 						height: freebsd.height / 9
-						font.family: textFont.name
+						font.family: root.displayFontName
 						font.pixelSize: freebsd.height / 20
 						color: "#AB2B28"
 						activeColor: "#002E6D"
@@ -319,7 +325,7 @@ Rectangle {
 						text: textConstants.reboot
 						width: parent.btnWidth
 						height: freebsd.height / 9
-						font.family: textFont.name
+						font.family: root.displayFontName
 						font.pixelSize: freebsd.height / 20
 						color: "#AB2B28"
 						activeColor: "#002E6D"
@@ -327,7 +333,7 @@ Rectangle {
 
 						onClicked: sddm.reboot()
 
-						KeyNavigation.backtab: shutdownButton; KeyNavigation.tab: name
+						KeyNavigation.backtab: shutdownButton; KeyNavigation.tab: userNameInput
 					}
 				}
 			}
@@ -336,11 +342,9 @@ Rectangle {
 
 
 	Component.onCompleted: {
-        if (name.text === "")
-			name.focus = true
+	       if (userNameInput.text === "")
+			userNameInput.focus = true
 		else
 			password.focus = true
 	}
 }
-
-
